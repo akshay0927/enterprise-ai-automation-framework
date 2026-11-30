@@ -81,3 +81,20 @@ Windows and Ubuntu each passed 17 tests with zero failures, errors or skips. The
 The preceding revision `9efec1e` failed compilation because its generated Java text block split the cart renderer and appended JavaScript after the class. `f9d6f34` rebuilt the renderer from the last verified source and expanded the reporting inventory. Self-review found that older valid 16-test summaries then failed the current exact-inventory check. `02599e3` preserves those rows as legacy evidence, labels their inventory incompatible with the current suite and excludes them from same-inventory trend claims. Local verification used Java 21 source mode, checked the generated ECMAScript module syntax, received HTTP 200 from `/health`, and passed 11 reporting tests plus five comparison and three history tests. Chrome is the only browser exercised on both CI platforms.
 
 Next, complete release evidence: consolidate reproduced commands, current security findings, measured test/report durations, artifact provenance and verified portability limits without claiming untested Edge or Firefox compatibility.
+
+### Release evidence for the loopback fixture
+
+[Run 46108955673, attempt 1](https://github.com/akshay0927/enterprise-ai-automation-framework/actions/runs/46108955673) built feature head `6f93e8e9fc173df9c675b7d1d99ee789408d218d` at PR checkout `ca4a0341a4f3da9f36a19c5c400bac1848cbd5ec`. Both runners used Temurin 21.0.13.1, Maven Wrapper with Maven 3.9.9, and headless Chrome. Each executed 17 TestNG cases, including `guestCartIsIsolated` and `shopperAddsNotebook`, with zero failures, errors or skips.
+
+| Runner and build command | Maven total | Surefire suite | Execution summary step window |
+| --- | ---: | ---: | ---: |
+| [Ubuntu](https://github.com/akshay0927/enterprise-ai-automation-framework/actions/runs/46108955673/job/140867962328) · `sh mvnw -B clean verify` | 27.618 s | 22.07 s | 0.039 s |
+| [Windows](https://github.com/akshay0927/enterprise-ai-automation-framework/actions/runs/46108955673/job/140867962038) · `.\mvnw.cmd -B clean verify` | 28.180 s | 22.29 s | 0.497 s |
+
+Maven and Surefire print their own elapsed times. The last column measures the log interval from the start of `python scripts/execution_summary.py` to the start of artifact upload, including runner overhead. These single-run measurements cover build and reporting latency. Application throughput, desktop browser launch, Edge and Firefox remain unmeasured here.
+
+**Reproduce the evidence.** Run the platform command above from the repository root. The PR workflow generates a summary for each runner, then downloads the published comparison bundle and both raw Surefire archives. The [comparison job](https://github.com/akshay0927/enterprise-ai-automation-framework/actions/runs/46108955673/job/140868329213) replayed 12 fields per platform across 17 tests and verified the dashboard against the checkout SHA. The [published bundle](https://github.com/akshay0927/enterprise-ai-automation-framework/actions/runs/46108955673/artifacts/15249240714) belongs to this specific run and attempt.
+
+**Security and failure cases.** The fixture binds to IPv4 loopback and generates synthetic passwords per instance. Its bearer sessions expire after 900 seconds and logout removes the token. Browser code holds the token in page memory. The guest cookie uses HttpOnly and SameSite=Strict. Transport is plain HTTP and synthetic credentials live in server memory, limiting this evidence to local fixture use. The reporting, comparison and history regressions were rerun against the pinned source on November 30. All 19 passed, including untrusted XML, redaction, corrupted summaries and missing-suite handling. A run that produces no suite remains incomplete.
+
+**Next executable task.** Close the evidence gap in backlog item 8 by exercising a read-only retrieval query over the published reports. Require a citation to the matching run and platform for a known result, and an explicit unavailable result for a missing run. Verify this contract before claiming retrieval or MCP coverage.

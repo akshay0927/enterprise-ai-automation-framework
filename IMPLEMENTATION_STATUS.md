@@ -98,3 +98,11 @@ Maven and Surefire print their own elapsed times. The last column measures the l
 **Security and failure cases.** The fixture binds to IPv4 loopback and generates synthetic passwords per instance. Its bearer sessions expire after 900 seconds and logout removes the token. Browser code holds the token in page memory. The guest cookie uses HttpOnly and SameSite=Strict. Transport is plain HTTP and synthetic credentials live in server memory, limiting this evidence to local fixture use. The reporting, comparison and history regressions were rerun against the pinned source on November 30. All 19 passed, including untrusted XML, redaction, corrupted summaries and missing-suite handling. A run that produces no suite remains incomplete.
 
 **Next executable task.** Close the evidence gap in backlog item 8 by exercising a read-only retrieval query over the published reports. Require a citation to the matching run and platform for a known result, and an explicit unavailable result for a missing run. Verify this contract before claiming retrieval or MCP coverage.
+
+### Read-only test result lookup
+
+Query a downloaded current-inventory summary with `python scripts/lookup_result.py target/platforms RUN ATTEMPT Linux shop.SmokeTest.guestCartIsIsolated`. Use `Windows` for the Windows artifact. The command reads one platform file and returns JSON with the observed outcome, tested commit, source artifact and run-attempt citation. A missing file, different execution or absent test returns an explicit unavailable reason. Invalid matching evidence exits with status 2. This lookup covers the loaded artifact pair and the current test inventory.
+
+On December 1 the CLI reproduced a pass for both platforms from the downloaded summaries for run 46108750115, attempt 1, checkout `1718f78e19ec7860d2b43de9202eda108ac1840a`. Wrong-run, wrong-attempt, absent-test and missing-file checks returned unavailable. A mismatched platform in a copied report was rejected. All 19 local reporting, comparison and history regressions passed. The PR artifact replay now checks the retrieval answer against raw Surefire evidence and verifies abstention for a different run.
+
+Next executable task: expose this lookup as a read-only MCP tool and verify initialization, tool discovery, a cited result and an unavailable result through a protocol client.

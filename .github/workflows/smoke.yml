@@ -143,3 +143,8 @@ jobs:
           path: target/raw-evidence
       - name: Verify published dashboard and replay uploaded test evidence
         run: python scripts/verify_quality_artifacts.py "$(git rev-parse HEAD)"
+      - name: Exercise read-only MCP tool over stdio
+        run: |
+          python -m venv target/mcp-env
+          target/mcp-env/bin/python -m pip install -r scripts/requirements-mcp.txt
+          target/mcp-env/bin/python scripts/check_report_mcp.py target/platforms "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$(git rev-parse HEAD)"

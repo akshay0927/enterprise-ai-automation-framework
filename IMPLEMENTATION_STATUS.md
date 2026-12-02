@@ -106,3 +106,13 @@ Query a downloaded current-inventory summary with `python scripts/lookup_result.
 On December 1 the CLI reproduced a pass for both platforms from the downloaded summaries for run 46108750115, attempt 1, checkout `1718f78e19ec7860d2b43de9202eda108ac1840a`. Wrong-run, wrong-attempt, absent-test and missing-file checks returned unavailable. A mismatched platform in a copied report was rejected. All 19 local reporting, comparison and history regressions passed. The PR artifact replay now checks the retrieval answer against raw Surefire evidence and verifies abstention for a different run.
 
 Next executable task: expose this lookup as a read-only MCP tool and verify initialization, tool discovery, a cited result and an unavailable result through a protocol client.
+
+### Local MCP report tool
+
+Install the protocol dependency in a Python virtual environment with `python -m pip install -r scripts/requirements-mcp.txt`. Configure a local stdio client to run that environment's Python with `scripts/report_mcp.py /absolute/path/to/platforms`. Select a trusted directory containing extracted execution-summary-Linux and execution-summary-Windows artifacts. The client can select a run, attempt, platform and test ID. The server exposes only `get_test_summary`.
+
+On December 2 the Python SDK client initialized a separate local server process, negotiated protocol 2025-11-25 and discovered the read-only tool. Both platform artifacts from run 46108750115 returned the recorded smoke pass with its commit and citation. A different run returned unavailable on both platforms. An invalid platform returned a protocol tool error. Self-review caught an untyped dictionary returning only text. The typed return value now produces structured content checked by the client. The original 19 local reporting regressions passed.
+
+The comparison job runs the same protocol check against the current downloaded reports after raw artifact replay. Reproduce with `python scripts/check_report_mcp.py target/platforms RUN ATTEMPT TESTED_CHECKOUT_SHA`. The protocol client runs on Ubuntu in CI and queries both platform reports. Native Windows MCP client execution remains unverified.
+
+Next executable task: add and evaluate a read-only failure-detail query using a known failure and an incomplete execution. Require the run and platform citation, preserve unknown causes and reject unsupported findings.
